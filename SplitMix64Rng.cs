@@ -60,7 +60,7 @@ public sealed class SplitMix64Rng : IRng
     }
 
     // -----------------------------------------------------------------------
-    // Unbiased integer in [0, max) — Lemire's "nearly divisionless" method.
+    // Unbiased integer in [0, max) — rejection sampling plus modulo.
     // -----------------------------------------------------------------------
 
     /// <inheritdoc/>
@@ -69,8 +69,11 @@ public sealed class SplitMix64Rng : IRng
         // Edge case: max <= 1 always returns 0 (prevents division by zero, max=1 is trivial).
         if (max <= 1) return 0;
 
-        // Lemire reject loop: ulong.MaxValue is not necessarily divisible by max,
-        // so we reject values in the overflow region to avoid modulo bias.
+        // Rejection sampling: ulong.MaxValue is not necessarily divisible by max,
+        // so we reject values in the overflow region to avoid modulo bias, then
+        // take the draw mod max. Simple, not Lemire's divisionless variant (which
+        // avoids the per-call modulo via a 128-bit multiply and only computes it
+        // in the rare rejection branch) — this computes x % max on every call.
         // Expected iterations: < 2 on average (rejection probability < 1/max).
         ulong limit = ulong.MaxValue - (ulong.MaxValue % (ulong)max);
         ulong x;

@@ -33,7 +33,7 @@ using RngKit;
 
 IRng rng = new SplitMix64Rng(seed: 12345UL);
 ulong u = rng.NextUlong();          // full [0, 2^64) range
-int   i = rng.NextInt(10);          // unbiased [0, 10), Lemire reject-loop
+int   i = rng.NextInt(10);          // unbiased [0, 10), rejection sampling + modulo
 double d = rng.NextDouble();        // [0.0, 1.0), 53-bit precision
 
 // Save:

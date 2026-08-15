@@ -34,7 +34,8 @@ public interface IRng
     ulong NextUlong();
 
     /// <summary>
-    /// Returns an unbiased pseudo-random int in [0, max). Uses the Lemire reject-loop to
+    /// Returns an unbiased pseudo-random int in [0, max). Uses rejection sampling
+    /// (reject draws in the modulo-bias region, then take the rest mod max) to
     /// eliminate modulo bias. <paramref name="max"/> &lt;= 1 always returns 0.
     /// </summary>
     int NextInt(int max);
