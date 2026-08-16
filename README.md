@@ -19,6 +19,24 @@ own shim so that *if* it logs, it doesn't reach for a shared dependency —
 not that every module must log. Shipping a shim nothing calls would be
 dead code.
 
+## Install
+
+The repository is private, so whoever installs it needs access to
+`repo.billbert.co`.
+
+As a submodule, if you want `git pull` to bring updates:
+
+```bash
+git submodule add git@repo.billbert.co:yalt/RngKit.git addons/RngKit
+```
+
+Or copy the folder into `res://addons/RngKit/`. There is no build step and no
+dependencies, so a plain copy works exactly as well and is easier to edit in
+place — which the porting caveats below assume you may want to.
+
+If you already committed the folder inline, `git rm -r --cached addons/RngKit`
+first; `git submodule add` refuses a path that is already in the index.
+
 ## Setup
 
 1. Copy/clone this folder to `res://addons/RngKit/`.
