@@ -39,6 +39,7 @@ public sealed class SplitMix64Rng : IRng
     /// <summary>Creates an instance seeded with <paramref name="seed"/>.</summary>
     public SplitMix64Rng(ulong seed)
     {
+        KitLive.Announce();
         State = seed;
     }
 

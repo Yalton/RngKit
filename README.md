@@ -11,9 +11,10 @@ no singletons, no `res://` paths.
 |------|------|
 | `IRng.cs` | Interface — `State` (get/set `ulong`), `NextUlong()`, `NextInt(int max)`, `NextDouble()`. |
 | `SplitMix64Rng.cs` | `SplitMix64Rng : IRng` — the SplitMix64 algorithm (Steele & Vigna 2014, BigCrush-pass), keyed by a single `ulong` counter. |
+| `KitLive.cs` | Prints the `[RngKit] live` marker once per process. |
 
-No `Log.cs` shim ships with this module. Neither source file calls into
-any logging API — `RngKit` is plain, engine-free types with no I/O and
+No `Log.cs` shim ships with this module. Apart from the one-time liveness
+marker, neither source file calls into any logging API — `RngKit` is plain, engine-free types with no I/O and
 nothing worth logging. The Wave 1 contract asks every module to carry its
 own shim so that *if* it logs, it doesn't reach for a shared dependency —
 not that every module must log. Shipping a shim nothing calls would be
@@ -21,25 +22,43 @@ dead code.
 
 ## Install
 
-The repository is private, so whoever installs it needs access to
-`repo.billbert.co`.
-
-As a submodule, if you want `git pull` to bring updates:
-
 ```bash
-git submodule add git@repo.billbert.co:yalt/RngKit.git addons/RngKit
+git submodule add git@repo.billbert.co:artifactory/RngKit.git addons/RngKit
 ```
 
-Or copy the folder into `res://addons/RngKit/`. There is no build step and no
-dependencies, so a plain copy works exactly as well and is easier to edit in
-place — which the porting caveats below assume you may want to.
+Submodule only: do not copy or edit the kit's files. If you already committed the
+folder inline, `git rm -r --cached addons/RngKit` first; `git submodule add`
+refuses a path that is already in the index.
 
-If you already committed the folder inline, `git rm -r --cached addons/RngKit`
-first; `git submodule add` refuses a path that is already in the index.
+## Wiring
+
+No autoload and no setup step. Create a generator from a seed and save its
+`State` to resume the same sequence later:
+
+```csharp
+using Godot;
+using RngKit;
+
+public partial class RunSeed : Node
+{
+    private IRng _rng = null!;
+
+    public override void _Ready()
+    {
+        _rng = new SplitMix64Rng(seed: 12345UL);   // prints "[RngKit] live" once
+        GD.Print($"first roll {_rng.NextInt(10)}");
+    }
+
+    public ulong Save() => _rng.State;
+}
+```
+
+Running the game prints `[RngKit] live` once, when the first `SplitMix64Rng` is
+created.
 
 ## Setup
 
-1. Copy/clone this folder to `res://addons/RngKit/`.
+1. Install the submodule (see Install).
 2. There is no autoload and nothing to register in Project Settings —
    RngKit is a library of plain types, not a plugin.
 3. Reference the types directly from your own scripts.

@@ -1,0 +1,18 @@
+name: RngKit
+ecosystem: godot-csharp
+version: 0.1.0
+summary: "Seedable SplitMix64 random generator with a single saveable state for exact resume."
+replaces:
+  - "a seeded random number generator"
+  - "saving and restoring RNG state in save files"
+  - "deterministic random rolls for replays or netcode"
+  - "unbiased random integers in a range"
+install: "git submodule add git@repo.billbert.co:artifactory/RngKit.git addons/RngKit"
+setup: []
+entry:
+  - "IRng"
+  - "SplitMix64Rng"
+liveness: "[RngKit] live"
+docs: README.md
+example: README.md#wiring
+test: "godot --headless --path ../RngKit.demo -- --smoke"
